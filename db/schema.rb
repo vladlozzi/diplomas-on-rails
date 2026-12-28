@@ -10,25 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_02_21_081451) do
+ActiveRecord::Schema[8.1].define(version: 2025_02_21_081451) do
   create_table "active_storage_attachments", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "record_type", null: false
-    t.integer "record_id", null: false
     t.integer "blob_id", null: false
-    t.datetime "created_at", null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.string "name", null: false
+    t.integer "record_id", null: false
+    t.string "record_type", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
   create_table "active_storage_blobs", force: :cascade do |t|
-    t.string "key", null: false
-    t.string "filename", null: false
-    t.string "content_type"
-    t.text "metadata"
-    t.integer "byte_size", null: false
+    t.bigint "byte_size", null: false
     t.string "checksum", null: false
-    t.datetime "created_at", null: false
+    t.string "content_type"
+    t.datetime "created_at", precision: nil, null: false
+    t.string "filename", null: false
+    t.string "key", null: false
+    t.text "metadata"
     t.string "service_name", null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
@@ -40,12 +40,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_02_21_081451) do
   end
 
   create_table "diplomas", force: :cascade do |t|
-    t.string "seria"
-    t.string "number"
-    t.string "name", null: false
-    t.string "diploma_file"
-    t.integer "order_id", null: false
     t.datetime "created_at", null: false
+    t.string "diploma_file"
+    t.string "name", null: false
+    t.string "number"
+    t.integer "order_id", null: false
+    t.string "seria"
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_diplomas_on_name", unique: true
     t.index ["order_id"], name: "index_diplomas_on_order_id"
@@ -53,13 +53,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_02_21_081451) do
   end
 
   create_table "orders", force: :cascade do |t|
-    t.string "name"
     t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "xml_file"
-    t.string "user"
-    t.string "partner_uk"
+    t.string "name"
     t.string "partner_en"
+    t.string "partner_uk"
+    t.datetime "updated_at", null: false
+    t.string "user"
+    t.string "xml_file"
     t.index ["name"], name: "index_orders_on_name", unique: true
   end
 
