@@ -31,6 +31,8 @@ class MainController < ApplicationController
   MONTHS_UKR = MONTHS_UKR_ENG.map{ |m_number, m_name| [m_number, m_name.split('/').first] }.to_h
   MONTHS_ENG = MONTHS_UKR_ENG.map{ |m_number, m_name| [m_number, m_name.split('/').last] }.to_h
 
+  MINOR_WORDS = %w[and or the of in to for with from a an including (including].freeze
+
   def index
   end
 
@@ -178,16 +180,22 @@ class MainController < ApplicationController
           "dualDiplomasUkr" => partner[:name_uk].present? ? "подвійних дипломів" : "",
           "dualDiplomasEng" => partner[:name_en].present? ? "Dual Degree" : "",
           "studyProgramNameUkr" => document['StudyProgramName'].presence || missing_ukr,
-          "studyProgramNameEng" => document['StudyProgramNameEn'].presence || missing_eng,
+          "studyProgramNameEng" => document['StudyProgramNameEn'].present? ?
+                                     to_title_case(document['StudyProgramNameEn']) :
+                                     missing_eng,
           "partnerNameUkr" => partner[:name_uk].present? ? "(у співпраці з #{partner[:name_uk]})" : "",
           "partnerNameEng" => partner[:name_en].present? ? "(in collaboration with #{partner[:name_en]})" : "",
           "accreditationInstitutionNameUkr" => document['AccreditationInstitutionName'].present? ?
                                                  institution_to_instrumental(document['AccreditationInstitutionName']) : missing_ukr,
           "accreditationInstitutionNameEng" => document['AccreditationInstitutionNameEn'].presence || missing_eng,
           "industryNameUkr" => document['IndustryName'].presence || missing_ukr,
-          "industryNameEng" => document['IndustryNameEn'].presence || missing_eng,
+          "industryNameEng" => document['IndustryNameEn'].present? ?
+                                 to_title_case(document['IndustryNameEn']) :
+                                 missing_eng,
           "specialityNameUkr" => document['SpecialityName'].presence || missing_ukr,
-          "specialityNameEng" => document['SpecialityNameEn'].presence || missing_eng,
+          "specialityNameEng" => document['SpecialityNameEn'].present? ?
+                                   to_title_case(document['SpecialityNameEn']) :
+                                   missing_eng,
           "additionalAwardInfoUkr" => document['AdditionalAwardInfo'].presence || missing_ukr,
           "additionalAwardInfoEng" => document['AdditionalAwardInfoEn'].presence || missing_eng,
           "scientificDegreeDateUkr" => document['ScientificDegreeDate'].present? ?
@@ -273,7 +281,11 @@ class MainController < ApplicationController
         puts "Файл " + template_file_fullpath.to_s + " не знайдено"
       end
     end
-
+    def to_title_case(str)
+      str.to_s.gsub(/\w+/) do |word|
+        MINOR_WORDS.include?(word.downcase) ? word.downcase : word.capitalize
+      end
+    end
     def set_cookies
       cookies.permanent[:my_diplomas_cart] = cookies[:my_diplomas_cart].presence || request.remote_ip + " / " + Time.now.to_s
       @orders = Order.where(user: cookies[:my_diplomas_cart]).order(:name)
