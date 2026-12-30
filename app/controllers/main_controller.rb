@@ -31,7 +31,8 @@ class MainController < ApplicationController
   MONTHS_UKR = MONTHS_UKR_ENG.map{ |m_number, m_name| [m_number, m_name.split('/').first] }.to_h
   MONTHS_ENG = MONTHS_UKR_ENG.map{ |m_number, m_name| [m_number, m_name.split('/').last] }.to_h
 
-  MINOR_WORDS = %w[and or the of in to for with from a an including (including].freeze
+  # Службові слова, які в англійських назвах пишемо з малої літери
+  MINOR_WORDS = %w[a an the and or of in on at by to for from with including].freeze
 
   def index
   end
@@ -196,6 +197,10 @@ class MainController < ApplicationController
           "specialityNameEng" => document['SpecialityNameEn'].present? ?
                                    to_title_case(document['SpecialityNameEn']) :
                                    missing_eng,
+          # Спеціалізація є не в усіх спеціальностей, тому порожнє значення
+          # тут нормальне: «інформація відсутня» не пишемо
+          "specializationNameUkr" => document['SpecializationName'].presence || "",
+          "specializationNameEng" => to_title_case(document['SpecializationNameEn']),
           "additionalAwardInfoUkr" => document['AdditionalAwardInfo'].presence || missing_ukr,
           "additionalAwardInfoEng" => document['AdditionalAwardInfoEn'].presence || missing_eng,
           "scientificDegreeDateUkr" => document['ScientificDegreeDate'].present? ?
@@ -242,6 +247,12 @@ class MainController < ApplicationController
         # p document_path
         if File.exist?(document_path)
           content = File.read(document_path)
+          # Немає спеціалізації - прибираємо весь її абзац, разом зі словом
+          # «спеціалізація», щоб у дипломі не лишився порожній рядок
+          %w[specializationNameUkr specializationNameEng].each do |key|
+            next if context[key].present?
+            content.gsub!(%r{<w:p[ >](?:(?!</w:p>).)*%%#{key}%%(?:(?!</w:p>).)*</w:p>}m, "")
+          end
           context.each do |key, value|
             content.gsub!("%%#{key}%%", value)
           end
@@ -281,18 +292,30 @@ class MainController < ApplicationController
         puts "Файл " + template_file_fullpath.to_s + " не знайдено"
       end
     end
-    def to_title_case(str)
-      str.to_s.gsub(/\w+/) do |word|
-        MINOR_WORDS.include?(word.downcase) ? word.downcase : word.capitalize
+  # Кожне слово англійської назви з великої літери, крім службових
+  def to_title_case(str)
+    text = str.to_s
+    all_caps = !text.match?(/[[:lower:]]/)
+    # Слово з апострофом беремо цілим, інакше Ship's стане Ship'S
+    text.gsub(/[[:alnum:]]+(?:['’][[:alpha:]]+)*/) do |word|
+      first = Regexp.last_match.begin(0).zero?
+      if !first && MINOR_WORDS.include?(word.downcase)
+        word.downcase
+      elsif !all_caps && word.scan(/[[:upper:]]/).size > 1
+        word # Абревіатури (IT, CAD) лишаємо як є
+      else
+        word.capitalize
       end
     end
-    def set_cookies
-      cookies.permanent[:my_diplomas_cart] = cookies[:my_diplomas_cart].presence || request.remote_ip + " / " + Time.now.to_s
-      @orders = Order.where(user: cookies[:my_diplomas_cart]).order(:name)
-      @absent_ukr = "інформація відсутня"
-      @absent_eng = "information is missing"
-      @missing_orig_ukr = "інформація відсутня в первинному документі"
-      @missing_orig_eng = "information is missing in original document"
-    end
+  end
+  def set_cookies
+    cookies.permanent[:my_diplomas_cart] = cookies[:my_diplomas_cart].presence || request.remote_ip + " / " + Time.now.to_s
+    @orders = Order.where(user: cookies[:my_diplomas_cart]).order(:name)
+    @absent_ukr = "інформація відсутня"
+    @absent_eng = "information is missing"
+    @missing_orig_ukr = "інформація відсутня в первинному документі"
+    @missing_orig_eng = "information is missing in original document"
+  end
+
 
 end
