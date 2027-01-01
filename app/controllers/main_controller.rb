@@ -46,6 +46,8 @@ class MainController < ApplicationController
                         xml_file: params[:xml_file],
                         partner_uk: params[:partner_uk],
                         partner_en: params[:partner_en],
+                        # Позначений прапорець надсилає "1", непозначений - "0"
+                        interdisciplinary: params[:interdisciplinary] == "1",
                         user: cookies[:my_diplomas_cart]
       )
       order.save
@@ -82,10 +84,10 @@ class MainController < ApplicationController
         diplomas_hash['Documents'].each do |documents|
           if documents[1].kind_of?(Array)
             documents[1].each do |document|
-              create_diploma document, order.id, partner
+              create_diploma document, order.id, partner, order.interdisciplinary
             end
           else
-            create_diploma documents[1], order.id, partner
+            create_diploma documents[1], order.id, partner, order.interdisciplinary
           end
         end
       else
@@ -140,7 +142,7 @@ class MainController < ApplicationController
 
   private
 
-    def create_diploma(document, order_id, partner)
+    def create_diploma(document, order_id, partner, interdisciplinary)
       diploma = Diploma.new
       missing_ukr = (document['IsDuplicate'] == "False" ? @absent_ukr : @missing_orig_ukr)
       missing_eng = (document['IsDuplicate'] == "False" ? @absent_eng : @missing_orig_eng)
@@ -180,6 +182,9 @@ class MainController < ApplicationController
           "sexObtainedUkr" => document['SexName'] == "Жіноча" ? "здобула" : "здобув",
           "dualDiplomasUkr" => partner[:name_uk].present? ? "подвійних дипломів" : "",
           "dualDiplomasEng" => partner[:name_en].present? ? "Dual Degree" : "",
+          # Пробіл наприкінці потрібен: далі в шаблоні йде «освітня програма»
+          "interdisciplinaryUkr" => interdisciplinary ? "міждисциплінарна " : "",
+          "interdisciplinaryEng" => interdisciplinary ? "Interdisciplinary " : "",
           "studyProgramNameUkr" => document['StudyProgramName'].presence || missing_ukr,
           "studyProgramNameEng" => document['StudyProgramNameEn'].present? ?
                                      to_title_case(document['StudyProgramNameEn']) :

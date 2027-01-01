@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_02_21_081451) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_085953) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -54,6 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_02_21_081451) do
 
   create_table "orders", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.boolean "interdisciplinary", default: false, null: false
     t.string "name"
     t.string "partner_en"
     t.string "partner_uk"

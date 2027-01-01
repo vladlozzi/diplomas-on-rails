@@ -7,7 +7,8 @@
 </p>
 <%= form_with do |f| %>
   <label>Виберіть файл замовлення .xml, одержаний з ЄДЕБО:</label>&nbsp;
-  <%= f.file_field :xml_file, accept: ".xml" %>
+  <%= f.file_field :xml_file, accept: ".xml" %><br>
+  <br>
   <div>
     <label>
       У разі подвійних дипломів вкажіть додаткові параметри замовлення, відсутні в ЄДЕБО, а саме:
@@ -22,6 +23,13 @@
     <%= f.text_field :partner_en, size: 60 %>
   </div>
   <div><%= f.label "Якщо дипломи не подвійні, залишіть поля вишу-партнера порожніми" %></div>
+  <br>
+  <div>
+    <%# Стосується всіх дипломів із цього XML %>
+    <%= f.check_box :interdisciplinary %>
+    <%= f.label :interdisciplinary, "Освітня програма є міждисциплінарною (деталі на погодженні з НВ, на бланках поки не друкувати!)" %>
+  </div>
+  <br>
   <%= f.submit "Зберегти" %>
 <% end %>
 <div id="demo-page">
@@ -41,6 +49,10 @@
         <tr>
           <td><%= order.name %></td>
           <td>
+            <%# Позначено прапорцем під час завантаження XML %>
+            <% if order.interdisciplinary? %>
+              <div>Міждисциплінарна ОП</div>
+            <% end %>
             <% if order.partner_uk.present? && order.partner_en.present? %>
               <div>Подвійні дипломи: у співпраці з <%= order.partner_uk %></div>
               <div>Dual Degree: in collaboration with <%= order.partner_en %></div>

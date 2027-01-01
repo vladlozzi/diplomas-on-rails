@@ -25,6 +25,7 @@ class OrdersController < ApplicationController
 
   private
     def set_order
-      @order = Order.find(params[:id])
+      # Шукаємо лише серед замовлень цього «кошика»: чуже дасть помилку 404
+      @order = Order.find_by!(id: params[:id], user: cookies[:my_diplomas_cart])
     end
 end
